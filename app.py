@@ -22,7 +22,7 @@ from reportlab.lib import colors
 # ---------------------------------------------------------
 st.set_page_config(
     page_title="STORIA PARFUMS",
-    page_icon="✨",
+    page_icon="✦",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -39,14 +39,14 @@ USUARIOS_SOCIOS = {
 }
 
 SOCIOS_WHATSAPP = {
-    "Franco Navarrete": "5492613350949", # Guaymallén - Godoy Cruz
-    "Sebastián Agüero": "5492615913895", # Luján - Godoy Cruz
-    "Tomás Cubillos": "5492616621668"  # Centro - Las Heras
+    "Franco Navarrete": "5492613350949",
+    "Sebastián Agüero": "5492615913895",
+    "Tomás Cubillos": "5492616621668"
 }
 
 SOCIOS_ZONAS = {
     "Tomás Cubillos": "Centro - Las Heras",
-    "Sebastián Agüero": "Luján - Godoy Cruz",
+    "Sebastián Agüero": "Luján de Cuyo - Godoy Cruz",
     "Franco Navarrete": "Guaymallén - Godoy Cruz"
 }
 
@@ -64,7 +64,6 @@ CATEGORIAS = [
 
 CLAVE_ADMIN_MASTER = "1234"
 
-# Banner por defecto incrustado en Base64 para garantizar visualización inmediata
 BANNER_DEFAULT_BASE64 = (
     "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/4QAuRXhpZgAATU0AKgAAAAgAAkAAAwABAAEAAAA"
     "EAAAAAwABAAAAEAAAAAEAAwABAAAAEAAAAAEGAwABAAAAAQAAABgDAgABAAAAAQAAAEgGAwABAAAAAQAAAA"
@@ -107,7 +106,7 @@ except Exception as e:
     st.stop()
 
 # ---------------------------------------------------------
-# FUNCIONES AUXILIARES DE MONEDA, FORMATO Y TELEFONÍA
+# FUNCIONES AUXILIARES
 # ---------------------------------------------------------
 def redondear_monto(monto, base=100):
     try:
@@ -127,9 +126,10 @@ def limpiar_int_ml(val, defecto=100):
         if isinstance(val, bytes):
             val = val.decode('utf-8', errors='ignore')
         val_clean = re.sub(r'[^\d]', '', str(val))
-        return int(val_clean) if val_clean else defecto
+        res = int(val_clean) if val_clean else defecto
+        return max(10, res)
     except Exception:
-        return defecto
+        return max(10, defecto)
 
 def formatear_celular_wa(numero_str):
     if not numero_str:
@@ -152,7 +152,7 @@ def formatear_celular_wa(numero_str):
     return num
 
 # ---------------------------------------------------------
-# ESTILOS CSS PERSONALIZADOS (ESTÉTICA DE LUJO Y MINIMALISMO)
+# ESTILOS CSS (EDICIÓN NAVIDEÑA DORADO & BORGOÑA)
 # ---------------------------------------------------------
 st.markdown("""
     <style>
@@ -165,7 +165,7 @@ st.markdown("""
     }
 
     h1, h2, h3, h4 {
-        color: #4A3B32 !important;
+        color: #6E2332 !important;
         font-weight: 300 !important;
         letter-spacing: 2px !important;
     }
@@ -175,31 +175,32 @@ st.markdown("""
     }
 
     [data-testid="stMetricValue"] {
-        color: #7A5C47 !important;
+        color: #6E2332 !important;
         font-size: 1.6rem !important;
         font-weight: 400 !important;
     }
 
     [data-testid="stMetricLabel"] {
-        color: #4A3B32 !important;
+        color: #7A5C47 !important;
         font-size: 0.85rem !important;
     }
 
-    /* Tarjetas tipo Escaparate de Lujo */
     .perfume-card {
         background-color: #FFFFFF !important;
-        border: 1px solid #EFECE6 !important;
+        border: 1px solid #E5D4B3 !important;
+        border-top: 3px solid #C59B27 !important;
         padding: 24px;
         border-radius: 16px;
         margin-bottom: 20px;
-        box-shadow: 0 10px 30px rgba(74, 59, 50, 0.04);
+        box-shadow: 0 10px 30px rgba(110, 35, 50, 0.05);
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         text-align: center;
     }
-    
+
     .perfume-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 15px 40px rgba(74, 59, 50, 0.08);
+        box-shadow: 0 15px 40px rgba(110, 35, 50, 0.10);
+        border-color: #C59B27 !important;
     }
 
     .perfume-title {
@@ -211,26 +212,26 @@ st.markdown("""
     }
 
     .perfume-badge {
-        background-color: #F7F5F0 !important;
-        color: #6B4F3B !important;
+        background-color: #FBF6EC !important;
+        color: #6E2332 !important;
         font-size: 0.7rem;
         padding: 4px 12px;
         border-radius: 20px;
-        font-weight: 400;
+        font-weight: 500;
         display: inline-block;
         margin-bottom: 10px;
         letter-spacing: 1px;
-        border: 1px solid #E6DEC5;
+        border: 1px solid #D4AF37;
     }
 
     .badge-genero {
-        background-color: #F7F5F0 !important;
-        color: #6B4F3B !important;
-        border: 1px solid #E6DEC5;
+        background-color: #F9F0F2 !important;
+        color: #6E2332 !important;
+        border: 1px solid #D8B4BC;
     }
 
     .perfume-notes {
-        color: #8C7A6B !important;
+        color: #7A5C47 !important;
         font-size: 0.8rem;
         font-style: italic;
         margin-top: 6px;
@@ -238,7 +239,7 @@ st.markdown("""
     }
 
     .perfume-price {
-        color: #4A3B32 !important;
+        color: #6E2332 !important;
         font-weight: 600;
         font-size: 1.05rem;
         letter-spacing: 0.5px;
@@ -251,7 +252,7 @@ st.markdown("""
     }
 
     .stock-badge-red {
-        color: #A34838 !important;
+        color: #8E2430 !important;
         font-size: 0.8rem;
         font-weight: 500;
     }
@@ -264,32 +265,32 @@ st.markdown("""
         display: block !important;
         border-radius: 12px !important;
         background-color: #FAF8F5 !important;
-        box-shadow: 0 10px 30px rgba(74, 59, 50, 0.08);
+        border: 1px solid #E5D4B3 !important;
+        box-shadow: 0 10px 30px rgba(110, 35, 50, 0.08);
     }
 
-    /* Botones refinados y minimalistas */
     .stButton>button {
-        background-color: #4A3B32 !important;
+        background-color: #6E2332 !important;
         color: #FFFFFF !important;
         font-weight: 400 !important;
         border-radius: 30px !important;
-        border: none !important;
+        border: 1px solid #C59B27 !important;
         padding: 10px 24px !important;
         transition: all 0.3s ease;
         width: 100%;
         letter-spacing: 1px;
         font-size: 0.85rem;
-        box-shadow: 0 4px 15px rgba(74, 59, 50, 0.15);
+        box-shadow: 0 4px 15px rgba(110, 35, 50, 0.18);
     }
-    
+
     .stButton>button p, .stButton>button span, .stButton>button div {
         color: #FFFFFF !important;
         -webkit-text-fill-color: #FFFFFF !important;
     }
 
     .stButton>button:hover {
-        background-color: #6B4F3B !important;
-        box-shadow: 0 6px 20px rgba(74, 59, 50, 0.25);
+        background-color: #8B2E41 !important;
+        box-shadow: 0 6px 20px rgba(197, 155, 39, 0.28);
     }
 
     .btn-whatsapp {
@@ -312,37 +313,38 @@ st.markdown("""
     }
 
     section[data-testid="stSidebar"] {
-        background-color: #F2EFE9 !important;
-        border-right: 1px solid #E6DEC5;
+        background-color: #F4EFE8 !important;
+        border-right: 1px solid #DFC99B;
     }
 
     .stTextInput input, .stNumberInput input, div[data-baseweb="select"] > div, div[data-baseweb="base-input"] {
         background-color: #FFFFFF !important;
         color: #3A2E2B !important;
         -webkit-text-fill-color: #3A2E2B !important;
-        border: 1px solid #E6DEC5 !important;
+        border: 1px solid #DFC99B !important;
         border-radius: 12px !important;
     }
 
     div[data-baseweb="tag"] {
-        background-color: #EFECE6 !important;
-        color: #5C4033 !important;
+        background-color: #F9F0F2 !important;
+        color: #6E2332 !important;
     }
     div[data-baseweb="tag"] span {
-        color: #5C4033 !important;
+        color: #6E2332 !important;
     }
-    
+
     li[role="option"] div {
         color: #3A2E2B !important;
     }
 
     .cart-indicator-box {
-        background: linear-gradient(135deg, #4A3B32, #2C2220);
+        background: linear-gradient(135deg, #6E2332, #3A141C);
         color: #FFFFFF !important;
         padding: 16px 24px;
         border-radius: 14px;
+        border: 1px solid #D4AF37;
         margin-bottom: 24px;
-        box-shadow: 0 10px 30px rgba(44, 34, 32, 0.2);
+        box-shadow: 0 10px 30px rgba(110, 35, 50, 0.22);
         letter-spacing: 0.5px;
     }
     .cart-indicator-box * {
@@ -352,8 +354,8 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-COLOR_BG_PDF = colors.HexColor("#3A2E2B")
-COLOR_GOLD_PDF = colors.HexColor("#8C6D53")
+COLOR_BG_PDF = colors.HexColor("#6E2332")
+COLOR_GOLD_PDF = colors.HexColor("#C59B27")
 
 # ---------------------------------------------------------
 # INICIALIZACIÓN DE TABLAS EN SUPABASE
@@ -431,7 +433,7 @@ def init_db():
         '''))
         
         try:
-            conn.execute(text('ALTER TABLE config ADD COLUMN IF NOT EXISTS banner_portada_url TEXT DEFAULT \'\''))
+            conn.execute(text("ALTER TABLE config ADD COLUMN IF NOT EXISTS banner_portada_url TEXT DEFAULT ''"))
         except Exception:
             pass
 
@@ -484,7 +486,7 @@ def init_db():
 init_db()
 
 # ---------------------------------------------------------
-# CARGA DE DATOS DE LA BASE DE DATOS
+# CARGA DE DATOS
 # ---------------------------------------------------------
 def cargar_datos_stock():
     df = fetch_df("SELECT * FROM stock")
@@ -586,7 +588,7 @@ def extraer_perfume_y_precio(linea):
     return None, None, 100
 
 # ---------------------------------------------------------
-# GENERACIÓN DE PDFS ROBUSTOS
+# GENERACIÓN DE PDFS
 # ---------------------------------------------------------
 def generar_pdf_catalogo(df_cat):
     buffer = io.BytesIO()
@@ -915,10 +917,9 @@ if "socio_autenticado" not in st.session_state:
 if "carrito_cliente" not in st.session_state:
     st.session_state.carrito_cliente = []
 
-# Encabezado minimalista y elegante
-st.markdown("<h1 style='text-align: center; margin-bottom: 0px; font-weight: 300; letter-spacing: 6px;'>S T O R I A</h1>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; color: #8C6D53; letter-spacing: 4px; font-size: 0.75rem; text-transform: uppercase;'>P A R F U M S</p>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; color: #7A5C47; font-style: italic; font-size: 0.85rem; margin-top: -8px; letter-spacing: 1px;'>Cada fragancia cuenta una historia</p>", unsafe_allow_html=True)
+st.markdown("<h1 style='text-align: center; margin-bottom: 0px; font-weight: 300; letter-spacing: 6px; color: #6E2332;'>✦ S T O R I A ✦</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #A67C1E; letter-spacing: 4px; font-size: 0.75rem; text-transform: uppercase;'>P A R F U M S • EDICIÓN FIESTAS</p>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #6E2332; font-style: italic; font-size: 0.85rem; margin-top: -8px; letter-spacing: 1px;'>✦ Cada fragancia cuenta una historia • Envíos sin cargo en Guaymallén, Godoy Cruz y Luján de Cuyo ✦</p>", unsafe_allow_html=True)
 st.markdown("---")
 
 dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, banner_portada_url = cargar_config()
@@ -929,14 +930,13 @@ modo_acceso = st.sidebar.radio(
 )
 
 # ---------------------------------------------------------
-# MODO 1: CATÁLOGO PÚBLICO CLIENTE (ACCESO LIBRE)
+# MODO 1: CATÁLOGO PÚBLICO CLIENTE
 # ---------------------------------------------------------
 if modo_acceso == "📖 Catálogo Clientes (Libre)":
     
-    # --- BARRA LATERAL IZQUIERDA (CARRITO) ---
     with st.sidebar:
         st.markdown("---")
-        st.markdown("### 🛒 Tu Carrito")
+        st.markdown("### ✦ Tu Carrito")
         
         if st.session_state.carrito_cliente:
             total_monto_carrito = sum(i['precio'] * i['cantidad'] for i in st.session_state.carrito_cliente)
@@ -944,10 +944,10 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
             for idx_c, item_c in enumerate(st.session_state.carrito_cliente):
                 subtot_item = item_c['precio'] * item_c['cantidad']
                 st.markdown(f"""
-                <div style="background-color: #FFFFFF; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #E6DEC5;">
+                <div style="background-color: #FFFFFF; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #DFC99B;">
                     <b>{item_c['nombre']}</b><br>
                     <small>{item_c['presentacion']} (x{item_c['cantidad']})</small><br>
-                    <span style="color: #6B4F3B; font-weight: 600;">{fmt_ars(subtot_item)}</span>
+                    <span style="color: #6E2332; font-weight: 600;">{fmt_ars(subtot_item)}</span>
                 </div>
                 """, unsafe_allow_html=True)
                 
@@ -973,7 +973,6 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         else:
             st.info("Tu carrito está vacío. Explora el escaparate.")
 
-    # --- BANNER DISCRETO Y ELEGANTE SI HAY PRODUCTOS ---
     total_cant_items = sum(i['cantidad'] for i in st.session_state.carrito_cliente)
     if total_cant_items > 0:
         total_monto_carrito = sum(i['precio'] * i['cantidad'] for i in st.session_state.carrito_cliente)
@@ -981,13 +980,12 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         st.markdown(f"""
             <div class="cart-indicator-box">
                 <div>
-                    <span style="font-size: 1.05rem; font-weight: 500; color: #FFFFFF !important;">✨ Tienes {total_cant_items} fragancia(s) seleccionada(s) ({fmt_ars(total_monto_carrito)})</span><br>
-                    <small style="color: #EFECE6 !important;">Abre el menú lateral izquierdo para ver el detalle y realizar tu pedido vía WhatsApp.</small>
+                    <span style="font-size: 1.05rem; font-weight: 500; color: #FFFFFF !important;">✦ Tienes {total_cant_items} fragancia(s) seleccionada(s) ({fmt_ars(total_monto_carrito)})</span><br>
+                    <small style="color: #FBF6EC !important;">Abre el menú lateral izquierdo para ver el detalle y realizar tu pedido vía WhatsApp.</small>
                 </div>
             </div>
         """, unsafe_allow_html=True)
 
-    # --- RENDERIZADO DEL BANNER DE PORTADA (USANDO st.image NATIVO) ---
     if banner_portada_url and banner_portada_url.strip() != "":
         try:
             if banner_portada_url.startswith("data:image"):
@@ -1001,13 +999,10 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
 
     st.markdown("---")
 
-    # Carga de catálogo general para el listado de abajo
     df_cat_base_gen = cargar_datos_stock()
     if not df_cat_base_gen.empty:
         df_cat_base_gen["estado"] = df_cat_base_gen["estado"].replace("Disponible en Proveedor", "A pedido")
-        df_cat_base_gen = df_cat_base_gen[df_cat_base_gen["estado"].isin(['En Stock', 'A pedido', 'Agotado'])]
-        df_cat_base_gen["orden_stock_val"] = df_cat_base_gen["estado"].apply(lambda x: 0 if x == 'En Stock' else 1)
-        df_cat_base_gen = df_cat_base_gen.sort_values(by=["orden_stock_val", "id"], ascending=[True, False]).reset_index(drop=True)
+        df_cat_base_gen = df_cat_base_gen[df_cat_base_gen["estado"].astype(str).str.strip() == "En Stock"]
         
         df_cat_base_gen["costo_usd"] = pd.to_numeric(df_cat_base_gen["costo_usd"], errors='coerce').fillna(0.0)
         df_cat_base_gen["capacidad_ml"] = df_cat_base_gen["capacidad_ml"].apply(lambda v: limpiar_int_ml(v, 100))
@@ -1028,7 +1023,7 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         df_cat_base_gen["precio_decant_raw"] = (df_cat_base_gen["costo_liquido_10ml"] + costo_envase) * (1 + (margen_dec_gen / 100))
         df_cat_base_gen["precio_decant"] = df_cat_base_gen["precio_decant_raw"].apply(lambda x: redondear_monto(x, 100))
 
-        col_f1, col_f2, col_f3 = st.columns(3)
+        col_f1, col_f2, col_f3, col_f4 = st.columns(4)
         with col_f1:
             busq_cli = st.text_input("🔍 Buscar fragancia...", placeholder="Ej. Khamrah, Club de Nuit...")
         with col_f2:
@@ -1036,6 +1031,8 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         with col_f3:
             marcas_disponibles = ["Todas las marcas"] + sorted(list(set(df_cat_base_gen["tipo"].dropna().unique())))
             filtro_marca = st.selectbox("🏷️ Marca / Casa:", marcas_disponibles)
+        with col_f4:
+            orden_filtro_cli = st.selectbox("🔀 Ordenar:", ["Recién Ingresados", "Precio: Menor a Mayor", "Precio: Mayor a Menor"], key="orden_filtro_cli")
 
         if busq_cli:
             df_cat_base_gen = df_cat_base_gen[df_cat_base_gen["nombre_catalogo"].astype(str).str.contains(busq_cli, case=False, na=False)]
@@ -1044,11 +1041,18 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         if filtro_marca != "Todas las marcas":
             df_cat_base_gen = df_cat_base_gen[df_cat_base_gen["tipo"] == filtro_marca]
 
+        if orden_filtro_cli == "Precio: Menor a Mayor":
+            df_cat_base_gen = df_cat_base_gen.sort_values(by="precio_100ml", ascending=True).reset_index(drop=True)
+        elif orden_filtro_cli == "Precio: Mayor a Menor":
+            df_cat_base_gen = df_cat_base_gen.sort_values(by="precio_100ml", ascending=False).reset_index(drop=True)
+        else:
+            df_cat_base_gen = df_cat_base_gen.sort_values(by="id", ascending=False).reset_index(drop=True)
+
         st.markdown("<br>", unsafe_allow_html=True)
 
         for _, r in df_cat_base_gen.iterrows():
-            notas_html = f'<div class="perfume-notes">🌸 {r["notas_olfativas"]}</div>' if pd.notnull(r.get("notas_olfativas")) and str(r.get("notas_olfativas")).strip() != "" else ""
-            tipo_html = f' • <span style="color:#8C6D53;">{r["tipo"]}</span>' if pd.notnull(r.get("tipo")) and str(r.get("tipo")).strip() != "" else ""
+            notas_html = f'<div class="perfume-notes">✦ {r["notas_olfativas"]}</div>' if pd.notnull(r.get("notas_olfativas")) and str(r.get("notas_olfativas")).strip() != "" else ""
+            tipo_html = f' • <span style="color:#A67C1E;">{r["tipo"]}</span>' if pd.notnull(r.get("tipo")) and str(r.get("tipo")).strip() != "" else ""
 
             gen_val = r.get("genero", "Unisex")
             icon_gen = "♂️" if gen_val == "Hombre" else ("♀️" if gen_val == "Mujer" else "🚻")
@@ -1057,36 +1061,22 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
             txt_sen = r['estado']
             nombre_vis = r["nombre_catalogo"]
             cap_ml = limpiar_int_ml(r.get("capacidad_ml", 100), 100)
-            en_stock = (txt_sen == "En Stock")
 
-            if en_stock:
-                p_100ml_val = r['precio_100ml']
-                p_decant_val = r['precio_decant']
-                p_100ml_str = fmt_ars(p_100ml_val)
-                p_decant_str = fmt_ars(p_decant_val)
-                cnt_decants = r.get("decants_10ml_preparados", 0)
-                cnt_ml_ab = r.get("ml_disponibles_abiertos", 0)
+            p_100ml_val = r['precio_100ml']
+            p_decant_val = r['precio_decant']
+            p_100ml_str = fmt_ars(p_100ml_val)
+            p_decant_str = fmt_ars(p_decant_val)
+            cnt_decants = r.get("decants_10ml_preparados", 0)
+            cnt_ml_ab = r.get("ml_disponibles_abiertos", 0)
 
-                if cnt_decants > 0 or cnt_ml_ab >= 10:
-                    stock_dec_html = '<span class="stock-badge-green"> (Disponible)</span>'
-                else:
-                    stock_dec_html = '<span class="stock-badge-red"> (A pedido)</span>'
+            stock_dec_html = '<span class="stock-badge-green"> (Disponible)</span>' if (cnt_decants > 0 or cnt_ml_ab >= 10) else '<span class="stock-badge-red"> (A pedido)</span>'
 
-                precios_card_html = f"""
-                <div style="margin-top: 10px;">
-                    <div>Frasco {cap_ml}ml: <span class="perfume-price">{p_100ml_str}</span></div>
-                    <div>Decant 10ml: <span class="perfume-price">{p_decant_str}</span>{stock_dec_html}</div>
-                </div>
-                """
-            else:
-                msg_consultar = urllib.parse.quote(f"Hola Sebastián! Quisiera consultar el precio y disponibilidad de {nombre_vis} ({cap_ml}ml) que figura a pedido.")
-                link_wa_seb = f"https://wa.me/{SOCIOS_WHATSAPP['Sebastián Agüero']}?text={msg_consultar}"
-                
-                precios_card_html = f"""
-                <div style="margin-top: 10px;">
-                    <div>Precio: <a href="{link_wa_seb}" target="_blank" style="color: #8C6D53; font-weight: 600; text-decoration: underline;">A consultar</a></div>
-                </div>
-                """
+            precios_card_html = f"""
+            <div style="margin-top: 10px;">
+                <div>Frasco {cap_ml}ml: <span class="perfume-price">{p_100ml_str}</span></div>
+                <div>Decant 10ml: <span class="perfume-price">{p_decant_str}</span>{stock_dec_html}</div>
+            </div>
+            """
 
             col_card_1, col_card_2 = st.columns([1, 3])
             with col_card_1:
@@ -1094,42 +1084,37 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
                     try:
                         st.image(r["imagen_url"], use_container_width=True)
                     except Exception:
-                        st.markdown("<h2 style='text-align: center; color: #7A5C47;'>✨</h2>", unsafe_allow_html=True)
+                        st.markdown("<h2 style='text-align: center; color: #C59B27;'>✦</h2>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<h2 style='text-align: center; color: #7A5C47;'>✨</h2>", unsafe_allow_html=True)
+                    st.markdown("<h2 style='text-align: center; color: #C59B27;'>✦</h2>", unsafe_allow_html=True)
             with col_card_2:
-                card_html = f'<div class="perfume-card"><div class="perfume-title">{nombre_vis}</div><span class="perfume-badge">{txt_sen}</span>{genero_badge}{tipo_html}{notas_html}{precios_card_html}</div>'
+                card_html = f'<div class="perfume-card"><div class="perfume-title">✦ {nombre_vis}</div><span class="perfume-badge">{txt_sen}</span>{genero_badge}{tipo_html}{notas_html}{precios_card_html}</div>'
                 st.markdown(card_html, unsafe_allow_html=True)
 
-                if en_stock:
-                    col_btn_c1, col_btn_c2 = st.columns(2)
-                    with col_btn_c1:
-                        if st.button(f"Añadir Frasco {cap_ml}ml", key=f"add_frasco_{r['id']}"):
-                            st.session_state.carrito_cliente.append({
-                                "nombre": nombre_vis,
-                                "presentacion": f"Frasco Cerrado ({cap_ml}ml)",
-                                "cantidad": 1,
-                                "precio": p_100ml_val
-                            })
-                            st.success(f"¡{nombre_vis} ({cap_ml}ml) agregado!")
-                            st.rerun()
-                    with col_btn_c2:
-                        if st.button(f"Añadir Decant 10ml", key=f"add_decant_{r['id']}"):
-                            st.session_state.carrito_cliente.append({
-                                "nombre": nombre_vis,
-                                "presentacion": "Decant 10ml",
-                                "cantidad": 1,
-                                "precio": p_decant_val
-                            })
-                            st.success(f"¡{nombre_vis} (Decant 10ml) agregado!")
-                            st.rerun()
-                else:
-                    msg_consultar_btn = urllib.parse.quote(f"Hola Sebastián! Quisiera consultar stock y precio de {nombre_vis}.")
-                    link_wa_btn_seb = f"https://wa.me/{SOCIOS_WHATSAPP['Sebastián Agüero']}?text={msg_consultar_btn}"
-                    st.markdown(f'<a href="{link_wa_btn_seb}" target="_blank" class="btn-whatsapp">💬 Consultar con Sebastián</a>', unsafe_allow_html=True)
+                col_btn_c1, col_btn_c2 = st.columns(2)
+                with col_btn_c1:
+                    if st.button(f"Añadir Frasco {cap_ml}ml", key=f"add_frasco_{r['id']}"):
+                        st.session_state.carrito_cliente.append({
+                            "nombre": nombre_vis,
+                            "presentacion": f"Frasco Cerrado ({cap_ml}ml)",
+                            "cantidad": 1,
+                            "precio": p_100ml_val
+                        })
+                        st.success(f"¡{nombre_vis} ({cap_ml}ml) agregado!")
+                        st.rerun()
+                with col_btn_c2:
+                    if st.button(f"Añadir Decant 10ml", key=f"add_decant_{r['id']}"):
+                        st.session_state.carrito_cliente.append({
+                            "nombre": nombre_vis,
+                            "presentacion": "Decant 10ml",
+                            "cantidad": 1,
+                            "precio": p_decant_val
+                        })
+                        st.success(f"¡{nombre_vis} (Decant 10ml) agregado!")
+                        st.rerun()
 
 # ---------------------------------------------------------
-# MODO 2: PANEL DE ADMINISTRADOR (RESTRINGIDO)
+# MODO 2: PANEL DE ADMINISTRADOR
 # ---------------------------------------------------------
 else:
     st.sidebar.markdown("---")
@@ -1178,7 +1163,7 @@ else:
 
         st.sidebar.caption(f"💵 Dólar Sistema: **{fmt_ars(dolar_hoy)}**")
 
-        # --- SECCIÓN: STOCK Y PRECIOS ---
+        # --- SECCIÓN: STOCK & PRECIOS ---
         if seccion_admin == "📦 Stock & Precios":
             st.header("📦 Inventario Global")
             
@@ -1196,10 +1181,6 @@ else:
                 df["genero"] = df["genero"].fillna("Unisex").replace("", "Unisex")
                 df["estado"] = df["estado"].replace("Disponible en Proveedor", "A pedido").fillna("A pedido")
                 
-                df["orden_portada_val"] = df["destacado_portada"].apply(lambda x: 0 if x == True else 1)
-                df["orden_stock_val"] = df["estado"].apply(lambda x: 0 if x == 'En Stock' else 1)
-                df = df.sort_values(by=["orden_portada_val", "orden_stock_val", "id"], ascending=[True, True, False]).reset_index(drop=True)
-
                 df["margen_100ml_custom"] = pd.to_numeric(df["margen_100ml_custom"], errors='coerce')
                 df["margen_aplicado"] = df["margen_100ml_custom"].fillna(margen_100_gen)
                 
@@ -1224,6 +1205,17 @@ else:
                     marcas_adm = ["Todas"] + sorted(list(set(df["tipo"].dropna().unique())))
                     filtro_marca_adm = st.selectbox("🏷️ Marca:", marcas_adm)
 
+                orden_filtro = st.selectbox(
+                    "🔀 Filtrar y Ordenar Lista:",
+                    [
+                        "Predeterminado (Destacados y Stock primero)",
+                        "Solo en Stock",
+                        "Precio: Menor a Mayor",
+                        "Precio: Mayor a Menor",
+                        "Recién Ingresados"
+                    ]
+                )
+
                 if busqueda:
                     df = df[df["nombre_catalogo"].astype(str).str.contains(busqueda, case=False, na=False)]
                 if filtro_gen_adm != "Todos":
@@ -1233,14 +1225,28 @@ else:
                 if filtro_marca_adm != "Todas":
                     df = df[df["tipo"] == filtro_marca_adm]
 
+                if orden_filtro == "Solo en Stock":
+                    df = df[df["estado"] == "En Stock"]
+                    df = df.sort_values(by="id", ascending=False).reset_index(drop=True)
+                elif orden_filtro == "Precio: Menor a Mayor":
+                    df = df.sort_values(by="precio_venta_100ml_ars", ascending=True).reset_index(drop=True)
+                elif orden_filtro == "Precio: Mayor a Menor":
+                    df = df.sort_values(by="precio_venta_100ml_ars", ascending=False).reset_index(drop=True)
+                elif orden_filtro == "Recién Ingresados":
+                    df = df.sort_values(by="id", ascending=False).reset_index(drop=True)
+                else:
+                    df["orden_portada_val"] = df["destacado_portada"].apply(lambda x: 0 if x == True else 1)
+                    df["orden_stock_val"] = df["estado"].apply(lambda x: 0 if x == 'En Stock' else 1)
+                    df = df.sort_values(by=["orden_portada_val", "orden_stock_val", "id"], ascending=[True, True, False]).reset_index(drop=True)
+
                 modo_vista = st.radio("Modo de Vista:", ["📱 Tarjetas (Ideal Celular)", "📊 Tabla Completa"], horizontal=True)
 
                 if modo_vista == "📱 Tarjetas (Ideal Celular)":
                     for _, r in df.iterrows():
                         notas_str = f"<div><b>Notas:</b> {r['notas_olfativas']}</div>" if pd.notnull(r.get("notas_olfativas")) and str(r.get("notas_olfativas")).strip() != "" else ""
                         tipo_str = f" ({r['tipo']})" if pd.notnull(r.get("tipo")) and str(r.get("tipo")).strip() != "" else ""
-                        gen_str = f" • <span style='color:#5C4033;'>[{r['genero']}]</span>"
-                        dest_badge_str = " ⭐ <b>[Destacado Portada]</b>" if r.get("destacado_portada") else ""
+                        gen_str = f" • <span style='color:#6E2332;'>[{r['genero']}]</span>"
+                        dest_badge_str = " ✦ <b>[Destacado Portada]</b>" if r.get("destacado_portada") else ""
                         p_100_card = fmt_ars(r['precio_venta_100ml_ars'])
                         p_dec_card = fmt_ars(r['precio_venta_decant_10ml_ars'])
                         cap = limpiar_int_ml(r.get("capacidad_ml", 100), 100)
@@ -1319,19 +1325,14 @@ else:
                     for id_f in destacados_actuales:
                         row_f = df_dest_conf[df_dest_conf["id"] == id_f]
                         if not row_f.empty:
-                            st.markdown(f"⭐ **{row_f.iloc[0]['nombre_catalogo']}** ({row_f.iloc[0]['tipo']})")
+                            st.markdown(f"✦ **{row_f.iloc[0]['nombre_catalogo']}** ({row_f.iloc[0]['tipo']})")
 
                 st.markdown("---")
                 with st.form("form_destacados_portada"):
                     opciones_perf = df_dest_conf["nombre_catalogo"].tolist()
                     default_sel = df_dest_conf[df_dest_conf["destacado_portada"] == True]["nombre_catalogo"].tolist()
                     
-                    seleccionados_portada = st.multiselect(
-                        "Selecciona fragancias para la portada:",
-                        options=opciones_perf,
-                        default=default_sel
-                    )
-                    
+                    seleccionados_portada = st.multiselect("Selecciona fragancias para la portada:", options=opciones_perf, default=default_sel)
                     btn_guardar_dest = st.form_submit_button("💾 Guardar Destacados de Portada")
                     
                     if btn_guardar_dest:
@@ -1618,7 +1619,7 @@ else:
                                         if ml >= ml_necesarios:
                                             nuevos_ml = ml - ml_necesarios
                                             nuevo_est = "En Stock" if (nuevos_ml >= 10 or botellas > 0 or decants > 0) else "A pedido"
-                                            execute_query("UPDATE stock SET ml_disponibles_abiertos = :nml, estado = :est, monto_senado_ars = 0, cliente_senado = '', socio_asignado = '' WHERE id = :id_p", {"nml": nuevos_ml, "est": nuevo_est, "id_p": id_p})
+                                            execute_query("UPDATE stock SET ml_disponibles_abiertos = :nml, estado = :est, monto_senado_ars = 0, socio_asignado = '' WHERE id = :id_p", {"nml": nuevos_ml, "est": nuevo_est, "id_p": id_p})
                                         elif botellas > 0:
                                             nuevas_bot = botellas - 1
                                             nuevos_ml = ml + cap_tot - ml_necesarios
@@ -1639,7 +1640,7 @@ else:
                                     ''', {"fcomp": fecha_actual.strftime("%Y-%m-%d"), "cnom": cliente_venta, "ccel": celular_venta, "svend": socio_vendedor_real, "perf": item['nombre'], "pres": pres, "dias": dias_u, "frec": fecha_rec})
 
                             st.session_state.items_venta = []
-                            st.success(f"¡Venta registrada con éxito!")
+                            st.success("¡Venta registrada con éxito!")
                             st.rerun()
 
                     with col_vbtn2:
@@ -1675,7 +1676,7 @@ else:
                         col_seg1, col_seg2 = st.columns([3, 1])
                         with col_seg1:
                             st.markdown(f"""
-                            <div style="background-color: #FDF3F2; border-left: 4px solid #C62828; padding: 10px; border-radius: 6px; margin-bottom: 8px;">
+                            <div style="background-color: #FDF3F2; border-left: 4px solid #6E2332; padding: 10px; border-radius: 6px; margin-bottom: 8px;">
                                 <b>👤 Cliente:</b> {row_c['cliente_nombre']} (Cel: {row_c['cliente_celular']})<br>
                                 <b>🌸 Perfume:</b> {row_c['perfume']} ({row_c['presentacion']})<br>
                                 <b>📅 Fecha Compra:</b> {row_c['fecha_compra']} | <b>Vendedor:</b> {row_c['socio_vendedor']}
@@ -1685,12 +1686,12 @@ else:
                             if cel_clean:
                                 st.markdown(f'<a href="https://wa.me/{cel_clean}?text={msg_enc}" target="_blank" class="btn-whatsapp">💬 Enviar WhatsApp</a>', unsafe_allow_html=True)
                             
-                            if st.button(f"✅ Contactado", key=f"btn_mark_{row_c['id']}"):
+                            if st.button("✅ Contactado", key=f"btn_mark_{row_c['id']}"):
                                 execute_query("UPDATE clientes_seguimiento SET estado = 'Contactado' WHERE id = :id_seg", {"id_seg": row_c['id']})
                                 st.rerun()
 
                             confirm_del_seg = st.checkbox("⚠️ ¿Confirmar eliminación?", key=f"chk_del_seg_{row_c['id']}")
-                            if st.button(f"🗑️ Eliminar", key=f"btn_del_seg_{row_c['id']}"):
+                            if st.button("🗑️ Eliminar", key=f"btn_del_seg_{row_c['id']}"):
                                 if confirm_del_seg:
                                     execute_query("DELETE FROM clientes_seguimiento WHERE id = :id_seg", {"id_seg": row_c['id']})
                                     st.success("Registro eliminado.")
@@ -1722,7 +1723,7 @@ else:
             else:
                 st.info("Aún no hay registros de clientes en el sistema de seguimiento.")
 
-        # --- SECCIÓN: CONTABILIDAD Y GASTOS ---
+        # --- SECCIÓN: CONTABILIDAD & GASTOS ---
         elif seccion_admin == "📊 Contabilidad & Gastos":
             st.header("📊 Contabilidad, Gastos y Balance de Caja")
             st.info("💡 Lleva el control contable completo con reportes temporales y filtros por socio.")
@@ -1871,7 +1872,6 @@ else:
                         with col_oc1:
                             est_inv = p_data_oc.get("estado", "En Stock")
                             st.caption(f"📌 **Estado Actual:** {est_inv}")
-                            
                         with col_oc2:
                             cant_oc = st.number_input("Cantidad a pedir:", min_value=1, value=1, step=1)
                             costo_override = st.number_input("Costo USD (Lista Proveedor):", min_value=0.0, value=float(p_data_oc["costo_usd"]), step=1.0)
@@ -1924,7 +1924,7 @@ else:
                     with col_oc_i1:
                         est_badge = f"<b>[{row_oc['estado_inventario']}]</b>"
                         st.markdown(f"""
-                        <div style="background-color: #FFFFFF; padding: 10px; border-radius: 6px; margin-bottom: 6px; border-left: 3px solid #5C4033; border: 1px solid #E6DEC5;">
+                        <div style="background-color: #FFFFFF; padding: 10px; border-radius: 6px; margin-bottom: 6px; border-left: 3px solid #6E2332; border: 1px solid #DFC99B;">
                             <b>{row_oc['nombre']}</b> ({cap_ml_clean}ml) x {row_oc['cantidad']} un | {est_badge}<br>
                             <small>Costo USD: <b>${row_oc['costo_usd']:.2f}</b> | Subtotal USD: <b>${row_oc['subtotal_usd']:.2f}</b> | Costo ARS Prov: <b>{fmt_ars(row_oc['costo_ars_prov'])}</b> | PVP Sugerido: <b>{fmt_ars(row_oc['precio_sugerido_ars'])}</b> | Creado por: {row_oc['socio_agrega']}</small>
                         </div>
@@ -1975,7 +1975,7 @@ else:
             st.header("➕ Cargar Producto Manual")
             with st.form("form_alta", clear_on_submit=True):
                 nombre = st.text_input("Nombre del perfume")
-                nombre_comercial = st.text_input("Nombre Comercial (Opcional - Visible en Catálogo):", placeholder="Ej: Nombre limpio sin 'nuevoo'")
+                nombre_comercial = st.text_input("Nombre Comercial (Opcional - Visible en Catálogo):", placeholder="Ej: Nombre limpio")
                 
                 col_a1, col_a2, col_a3 = st.columns(3)
                 with col_a1:
@@ -2000,7 +2000,7 @@ else:
                 
                 notas_olfativas = st.text_input("Notas Olfativas (Opcional):", placeholder="Ej. Bergamota, Vainilla, Ámbar")
                 imagen_url = st.text_input("URL Imagen (Opcional):", placeholder="https://ejemplo.com/foto.jpg")
-                destacado_portada_new = st.checkbox("⭐ Destacar en Portada (Escaparate Principal)")
+                destacado_portada_new = st.checkbox("✦ Destacar en Portada (Escaparate Principal)")
                 
                 if st.form_submit_button("Guardar Perfume"):
                     if nombre.strip() != "":
@@ -2034,7 +2034,7 @@ else:
         # --- SECCIÓN: CARGAR PDF PROVEEDOR ---
         elif seccion_admin == "📄 Cargar PDF Proveedor":
             st.header("📄 Procesar PDF Proveedor")
-            st.info("💡 **Sincronización Inteligente:** Al subir el PDF, el sistema limpia automáticamente palabras basura (ej. 'nuevoo') y actualiza precios sin duplicar ni borrar tus nombres comerciales personalizados.")
+            st.info("💡 Sube tu PDF de proveedor para actualizar precios y referencias automáticamente.")
             
             with st.expander("⚙️ Ajustes de Precios Globales"):
                 nuevo_dolar = st.number_input("Dólar Sistema (ARS)", value=float(dolar_hoy))
@@ -2080,11 +2080,7 @@ else:
                             with engine.begin() as conn:
                                 for _, r in df_pdf.iterrows():
                                     nombre_crudo = str(r['nombre'])
-                                    
-                                    nombre_limpio = re.sub(r'(?i)\bnuevoo?\b', '', nombre_crudo)
-                                    nombre_limpio = re.sub(r'\s+', ' ', nombre_limpio).strip()
-                                    
-                                    nom_norm = normalizar_texto(nombre_limpio)
+                                    nom_norm = normalizar_texto(nombre_crudo)
                                     
                                     if nom_norm in dict_existentes:
                                         conn.execute(
@@ -2097,7 +2093,7 @@ else:
                                                 INSERT INTO stock (nombre, nombre_comercial, tipo, genero, capacidad_ml, botellas_100ml_cerradas, ml_disponibles_abiertos, decants_10ml_preparados, costo_usd, estado, socio_asignado, destacado_portada)
                                                 VALUES (:nom, :nom_com, '', 'Unisex', :cap, 0, 0, 0, :costo, 'A pedido', '', FALSE)
                                             '''),
-                                            {"nom": nombre_crudo, "nom_com": nombre_limpio, "cap": int(r['capacidad_ml']), "costo": float(r['costo_usd'])}
+                                            {"nom": nombre_crudo, "nom_com": nombre_crudo, "cap": int(r['capacidad_ml']), "costo": float(r['costo_usd'])}
                                         )
 
                             st.success("¡Sincronización completada sin duplicar productos!")
@@ -2118,7 +2114,6 @@ else:
                 id_mod = int(prod_sel.split(" | ")[0].replace("ID: ", ""))
                 prod_data = df_mod[df_mod['id'] == id_mod].iloc[0]
 
-                # Obtener marcas actuales de la BD para evitar errores si la marca vino de un PDF
                 marcas_db = df_mod["tipo"].dropna().unique().tolist() if "tipo" in df_mod.columns else []
                 lista_categorias_total = sorted(list(set(CATEGORIAS + marcas_db)))
                 if "" not in lista_categorias_total:
@@ -2143,7 +2138,7 @@ else:
 
                 with st.form("form_edicion"):
                     nuevo_nombre = st.text_input("Nombre Interno (Proveedor)", value=str(prod_data.get('nombre', '')))
-                    nuevo_nombre_comercial = st.text_input("Nombre Comercial (Visible en Catálogo sin 'nuevoo')", value=str(prod_data.get('nombre_comercial', '')))
+                    nuevo_nombre_comercial = st.text_input("Nombre Comercial (Visible en Catálogo)", value=str(prod_data.get('nombre_comercial', '')))
                     
                     col_ed1, col_ed2, col_ed3 = st.columns(3)
                     with col_ed1:
@@ -2159,7 +2154,7 @@ else:
                     with col_ed_s1:
                         nuevo_costo = st.number_input("Costo USD", value=float(prod_data['costo_usd']) if pd.notnull(prod_data.get('costo_usd')) else 0.0)
                     with col_ed_s2:
-                        nuevo_margen = st.number_input("Margen Custom %", value=float(prod_data['margen_100ml_custom']) if pd.notnull(prod_data['margen_100ml_custom']) else float(margen_100_gen))
+                        nuevo_margen = st.number_input("Margen Custom %", value=float(prod_data['margen_100ml_custom']) if pd.notnull(prod_data.get('margen_100ml_custom')) else float(margen_100_gen))
 
                     col_ed_b1, col_ed_b2, col_ed_b3 = st.columns(3)
                     with col_ed_b1:
@@ -2176,7 +2171,7 @@ else:
                     
                     nuevas_notas = st.text_input("Notas Olfativas", value=str(val_notas))
                     nueva_img = st.text_input("URL Imagen", value=str(val_img))
-                    nuevo_dest_portada = st.checkbox("⭐ Destacar en Portada (Escaparate Principal)", value=val_dest)
+                    nuevo_dest_portada = st.checkbox("✦ Destacar en Portada (Escaparate Principal)", value=val_dest)
 
                     if st.form_submit_button("💾 Guardar Cambios de Stock"):
                         execute_query('''
@@ -2335,9 +2330,18 @@ else:
                                     if "stock" in data_restaurar:
                                         conn.execute(text("DELETE FROM stock"))
                                         for r in data_restaurar["stock"]:
+                                            q_stock = (
+                                                "INSERT INTO stock (id, nombre, nombre_comercial, tipo, genero, capacidad_ml, "
+                                                "botellas_100ml_cerradas, ml_disponibles_abiertos, decants_10ml_preparados, "
+                                                "costo_usd, margen_100ml_custom, estado, socio_asignado, monto_senado_ars, "
+                                                "cliente_senado, notas_olfativas, imagen_url, destacado_portada) "
+                                                "VALUES (:id, :nombre, :nombre_comercial, :tipo, :genero, :capacidad_ml, "
+                                                ":botellas_100ml_cerradas, :ml_disponibles_abiertos, :decants_10ml_preparados, "
+                                                ":costo_usd, :margen_100ml_custom, :estado, :socio_asignado, :monto_senado_ars, "
+                                                ":cliente_senado, :notas_olfativas, :imagen_url, :destacado_portada)"
+                                            )
                                             conn.execute(
-                                                text('''INSERT INTO stock (id, nombre, nombre_comercial, tipo, genero, capacidad_ml, botellas_100ml_cerradas, ml_disponibles_abiertos, decants_10ml_preparados, costo_usd, margen_100ml_custom, estado, socio_asignado, monto_senado_ars, cliente_senado, notas_olfativas, imagen_url, destacado_portada)
-                                                        VALUES (:id, :nombre, :nombre_comercial, :tipo, :genero, :capacidad_ml, :botellas_100ml_cerradas, :ml_disponibles_abiertos, :decants_10ml_preparados, :costo_usd, :margen_100ml_custom, :estado, :socio_asignado, :monto_senado_ars, :cliente_senado, :notas_olfativas, :imagen_url, :destacado_portada)'''),
+                                                text(q_stock),
                                                 {
                                                     "id": r.get("id"),
                                                     "nombre": str(r.get("nombre", "")),
@@ -2363,9 +2367,14 @@ else:
                                     if "historial" in data_restaurar:
                                         conn.execute(text("DELETE FROM historial"))
                                         for r in data_restaurar["historial"]:
+                                            q_hist = (
+                                                "INSERT INTO historial (id, fecha, perfume, socio, tipo_movimiento, "
+                                                "monto_ingreso_ars, id_producto, presentacion, cantidad) "
+                                                "VALUES (:id, :fecha, :perfume, :socio, :tipo_movimiento, "
+                                                ":monto_ingreso_ars, :id_producto, :presentacion, :cantidad)"
+                                            )
                                             conn.execute(
-                                                text('''INSERT INTO historial (id, fecha, perfume, socio, tipo_movimiento, monto_ingreso_ars, id_producto, presentacion, cantidad)
-                                                        VALUES (:id, :fecha, :perfume, :socio, :tipo_movimiento, :monto_ingreso_ars, :id_producto, :presentacion, :cantidad)'''),
+                                                text(q_hist),
                                                 {
                                                     "id": r.get("id"),
                                                     "fecha": str(r.get("fecha", "")),
@@ -2382,9 +2391,12 @@ else:
                                     if "egresos" in data_restaurar:
                                         conn.execute(text("DELETE FROM egresos"))
                                         for r in data_restaurar["egresos"]:
+                                            q_egr = (
+                                                "INSERT INTO egresos (id, fecha, categoria, descripcion, monto_ars, socio_registra) "
+                                                "VALUES (:id, :fecha, :categoria, :descripcion, :monto_ars, :socio_registra)"
+                                            )
                                             conn.execute(
-                                                text('''INSERT INTO egresos (id, fecha, categoria, descripcion, monto_ars, socio_registra)
-                                                        VALUES (:id, :fecha, :categoria, :descripcion, :monto_ars, :socio_registra)'''),
+                                                text(q_egr),
                                                 {
                                                     "id": r.get("id"),
                                                     "fecha": str(r.get("fecha", "")),
@@ -2398,9 +2410,14 @@ else:
                                     if "clientes_seguimiento" in data_restaurar:
                                         conn.execute(text("DELETE FROM clientes_seguimiento"))
                                         for r in data_restaurar["clientes_seguimiento"]:
+                                            q_seg = (
+                                                "INSERT INTO clientes_seguimiento (id, fecha_compra, cliente_nombre, cliente_celular, "
+                                                "socio_vendedor, perfume, presentacion, dias_estimados, fecha_recordatorio, estado) "
+                                                "VALUES (:id, :fecha_compra, :cliente_nombre, :cliente_celular, "
+                                                ":socio_vendedor, :perfume, :presentacion, :dias_estimados, :fecha_recordatorio, :estado)"
+                                            )
                                             conn.execute(
-                                                text('''INSERT INTO clientes_seguimiento (id, fecha_compra, cliente_nombre, cliente_celular, socio_vendedor, perfume, presentacion, dias_estimados, fecha_recordatorio, estado)
-                                                        VALUES (:id, :fecha_compra, :cliente_nombre, :cliente_celular, :socio_vendedor, :perfume, :presentacion, :dias_estimados, :fecha_recordatorio, :estado)'''),
+                                                text(q_seg),
                                                 {
                                                     "id": r.get("id"),
                                                     "fecha_compra": str(r.get("fecha_compra", "")),

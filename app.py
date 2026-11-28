@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import pypdf
 import re
 import io
+import os
 import urllib.parse
 import json
 import base64
@@ -28,6 +29,7 @@ st.set_page_config(
 )
 
 URL_CATALOGO_PUBLICO = "https://storiaparfums.streamlit.app"
+RUTA_GIFT_CARD_LOCAL = "gift_card_storia.jpg"
 
 # ---------------------------------------------------------
 # DICCIONARIO DE SOCIOS, ZONAS Y WHATSAPP DIRECTOS
@@ -83,9 +85,9 @@ try:
 
     DATABASE_URL = f"postgresql+psycopg2://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
 
+    @st.cache_resource
     def get_engine():
-        engine = sa.create_engine(DATABASE_URL, pool_pre_ping=True)
-        return engine
+        return sa.create_engine(DATABASE_URL, pool_pre_ping=True)
 
     def execute_query(query, params=None):
         engine = get_engine()
@@ -93,6 +95,7 @@ try:
             if "?" in query and "%s" not in query:
                 query = query.replace("?", "%s")
             conn.execute(text(query), params if params is not None else {})
+        st.cache_data.clear()
 
     def fetch_df(query, params=None):
         engine = get_engine()
@@ -263,6 +266,15 @@ st.markdown("""
         border-color: #C59B27 !important;
     }
 
+    .giftcard-box {
+        background: linear-gradient(145deg, #FFFDF9, #F9F2E4) !important;
+        border: 1.5px solid #C59B27 !important;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 10px 28px rgba(197, 155, 39, 0.14);
+    }
+
     .perfume-title {
         color: #2C2220 !important;
         font-size: 1.2rem;
@@ -327,6 +339,11 @@ st.markdown("""
         background-color: #FAF8F5 !important;
         border: 1px solid #E5D4B3 !important;
         box-shadow: 0 10px 30px rgba(110, 35, 50, 0.08);
+    }
+
+    .giftcard-img-wrap .stImage > img {
+        max-height: 380px !important;
+        object-fit: contain !important;
     }
 
     .stButton>button {
@@ -411,6 +428,20 @@ st.markdown("""
         color: #FFFFFF !important;
         -webkit-text-fill-color: #FFFFFF !important;
     }
+
+    /* Optimización de rendimiento en celulares */
+    @media (max-width: 768px) {
+        .perfume-card, .giftcard-box, .stImage > img {
+            box-shadow: 0 3px 10px rgba(110, 35, 50, 0.06) !important;
+            transition: none !important;
+        }
+        .perfume-card:hover {
+            transform: none !important;
+        }
+        .bulb {
+            animation: none !important;
+        }
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -420,6 +451,7 @@ COLOR_GOLD_PDF = colors.HexColor("#C59B27")
 # ---------------------------------------------------------
 # INICIALIZACIÓN DE TABLAS EN SUPABASE
 # ---------------------------------------------------------
+@st.cache_resource
 def init_db():
     engine = get_engine()
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
@@ -488,18 +520,20 @@ def init_db():
                 margen_100ml REAL,
                 margen_decant REAL,
                 costo_envase_decant_ars REAL,
-                banner_portada_url TEXT DEFAULT ''
+                banner_portada_url TEXT DEFAULT '',
+                gift_card_url TEXT DEFAULT ''
             )
         '''))
         
         try:
             conn.execute(text("ALTER TABLE config ADD COLUMN IF NOT EXISTS banner_portada_url TEXT DEFAULT ''"))
+            conn.execute(text("ALTER TABLE config ADD COLUMN IF NOT EXISTS gift_card_url TEXT DEFAULT ''"))
         except Exception:
             pass
 
         conn.execute(text('''
-            INSERT INTO config (id, cotizacion_dolar, margen_100ml, margen_decant, costo_envase_decant_ars, banner_portada_url)
-            VALUES (1, 1200.0, 30.0, 100.0, 800.0, :banner_def)
+            INSERT INTO config (id, cotizacion_dolar, margen_100ml, margen_decant, costo_envase_decant_ars, banner_portada_url, gift_card_url)
+            VALUES (1, 1200.0, 30.0, 100.0, 800.0, :banner_def, '')
             ON CONFLICT (id) DO NOTHING
         '''), {"banner_def": BANNER_DEFAULT_BASE64})
 
@@ -546,8 +580,9 @@ def init_db():
 init_db()
 
 # ---------------------------------------------------------
-# CARGA DE DATOS
+# CARGA DE DATOS (CON CACHÉ PARA VELOCIDAD EN CELULAR)
 # ---------------------------------------------------------
+@st.cache_data(ttl=45, show_spinner=False)
 def cargar_datos_stock():
     df = fetch_df("SELECT * FROM stock")
     if not df.empty:
@@ -570,43 +605,57 @@ def cargar_datos_stock():
         df = pd.DataFrame(columns=["id", "nombre", "nombre_comercial", "nombre_catalogo", "tipo", "genero", "capacidad_ml", "botellas_100ml_cerradas", "ml_disponibles_abiertos", "decants_10ml_preparados", "costo_usd", "estado", "destacado_portada"])
     return df
 
+@st.cache_data(ttl=45, show_spinner=False)
 def cargar_historial():
     df = fetch_df("SELECT * FROM historial ORDER BY id DESC")
     if not df.empty and "fecha" in df.columns:
         df["fecha_dt"] = pd.to_datetime(df["fecha"], errors='coerce')
     return df
 
+@st.cache_data(ttl=45, show_spinner=False)
 def cargar_egresos():
     df = fetch_df("SELECT * FROM egresos ORDER BY id DESC")
     if not df.empty and "fecha" in df.columns:
         df["fecha_dt"] = pd.to_datetime(df["fecha"], errors='coerce')
     return df
 
+@st.cache_data(ttl=45, show_spinner=False)
 def cargar_seguimiento():
     return fetch_df("SELECT * FROM clientes_seguimiento ORDER BY fecha_recordatorio ASC")
 
+@st.cache_data(ttl=45, show_spinner=False)
 def cargar_ordenes_compra():
     df = fetch_df("SELECT * FROM ordenes_compra ORDER BY id ASC")
     if not df.empty and "capacidad_ml" in df.columns:
         df["capacidad_ml"] = df["capacidad_ml"].apply(lambda v: limpiar_int_ml(v, 100))
     return df
 
+@st.cache_data(ttl=60, show_spinner=False)
 def cargar_config():
-    df = fetch_df("SELECT cotizacion_dolar, margen_100ml, margen_decant, costo_envase_decant_ars, banner_portada_url FROM config WHERE id = 1")
+    df = fetch_df("SELECT cotizacion_dolar, margen_100ml, margen_decant, costo_envase_decant_ars, banner_portada_url, gift_card_url FROM config WHERE id = 1")
     if not df.empty:
         r = df.iloc[0]
         banner_url = str(r.get("banner_portada_url", "")) if pd.notnull(r.get("banner_portada_url")) else ""
         if banner_url.strip() == "":
             banner_url = BANNER_DEFAULT_BASE64
-        return float(r["cotizacion_dolar"]), float(r["margen_100ml"]), float(r["margen_decant"]), float(r["costo_envase_decant_ars"]), banner_url
-    return 1200.0, 30.0, 100.0, 800.0, BANNER_DEFAULT_BASE64
+        gc_url = str(r.get("gift_card_url", "")) if pd.notnull(r.get("gift_card_url")) else ""
+        return float(r["cotizacion_dolar"]), float(r["margen_100ml"]), float(r["margen_decant"]), float(r["costo_envase_decant_ars"]), banner_url, gc_url
+    return 1200.0, 30.0, 100.0, 800.0, BANNER_DEFAULT_BASE64, ""
 
-def guardar_config(dolar, m100, mdec, envase, banner_url=""):
+def guardar_config(dolar, m100, mdec, envase, banner_url="", gift_card_url=""):
     execute_query('''
         UPDATE config 
-        SET cotizacion_dolar = :dolar, margen_100ml = :m100, margen_decant = :mdec, costo_envase_decant_ars = :envase, banner_portada_url = :banner
+        SET cotizacion_dolar = :dolar, margen_100ml = :m100, margen_decant = :mdec, 
+            costo_envase_decant_ars = :envase, banner_portada_url = :banner, gift_card_url = :gcard
         WHERE id = 1
-    ''', {"dolar": dolar, "m100": m100, "mdec": mdec, "envase": envase, "banner": banner_url})
+    ''', {"dolar": dolar, "m100": m100, "mdec": mdec, "envase": envase, "banner": banner_url, "gcard": gift_card_url})
+
+def obtener_fuente_gift_card(gc_db_url):
+    if gc_db_url and str(gc_db_url).strip() != "":
+        return str(gc_db_url).strip()
+    if os.path.exists(RUTA_GIFT_CARD_LOCAL):
+        return RUTA_GIFT_CARD_LOCAL
+    return ""
 
 def normalizar_texto(texto):
     if not texto:
@@ -977,6 +1026,9 @@ if "socio_autenticado" not in st.session_state:
 if "carrito_cliente" not in st.session_state:
     st.session_state.carrito_cliente = []
 
+if "limite_catalogo_cli" not in st.session_state:
+    st.session_state.limite_catalogo_cli = 15
+
 st.markdown("<h1 style='text-align: center; margin-bottom: 0px; font-weight: 300; letter-spacing: 6px; color: #6E2332;'>🎄 S T O R I A 🎅</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; color: #A67C1E; letter-spacing: 4px; font-size: 0.75rem; text-transform: uppercase;'>P A R F U M S • EDICIÓN ESPECIAL FIESTAS</p>", unsafe_allow_html=True)
 st.markdown("""
@@ -999,7 +1051,8 @@ st.markdown("""
 st.markdown("<p style='text-align: center; color: #6E2332; font-style: italic; font-size: 0.85rem; margin-top: -6px; letter-spacing: 1px;'>✦ Cada fragancia cuenta una historia • Envíos sin cargo en Guaymallén, Godoy Cruz y Luján de Cuyo ✦</p>", unsafe_allow_html=True)
 st.markdown("---")
 
-dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, banner_portada_url = cargar_config()
+dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, banner_portada_url, gift_card_url = cargar_config()
+fuente_gift_card = obtener_fuente_gift_card(gift_card_url)
 
 modo_acceso = st.sidebar.radio(
     "Acceso al Sistema:",
@@ -1074,6 +1127,50 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         except Exception:
             pass
 
+    # ---------------------------------------------------------
+    # SECCIÓN GIFT CARD STORIA PARFUMS
+    # ---------------------------------------------------------
+    with st.expander("🎁 Regalá una Gift Card STORIA PARFUMS", expanded=True):
+        col_gc1, col_gc2 = st.columns([1.2, 1])
+        with col_gc1:
+            st.markdown('<div class="giftcard-img-wrap">', unsafe_allow_html=True)
+            if fuente_gift_card:
+                renderizar_imagen_producto(fuente_gift_card)
+            else:
+                st.markdown("""
+                    <div class="giftcard-box" style="text-align:center;">
+                        <h3 style="margin-bottom:4px;">✦ STORIA PARFUMS ✦</h3>
+                        <h2 style="margin-top:0;">GIFT CARD</h2>
+                        <p style="font-style:italic;">¡Que disfrutes tu regalo, te quiero mucho!</p>
+                        <small>Subí <code>gift_card_storia.jpg</code> o cargala desde Panel Administrador → 🎁 Gift Card.</small>
+                    </div>
+                """, unsafe_allow_html=True)
+            st.markdown('</div>', unsafe_allow_html=True)
+
+        with col_gc2:
+            st.markdown("""
+                <div class="giftcard-box">
+                    <div class="perfume-title">🎁 Regalá una experiencia olfativa</div>
+                    <p style="font-size:0.9rem; color:#5A463A; margin-bottom:10px;">
+                        Elegí el monto que quieras regalar o regalá un perfume/decant específico. La entregamos personalizada lista para dedicar.
+                    </p>
+                </div>
+            """, unsafe_allow_html=True)
+            gc_de_parte = st.text_input("De parte de:", placeholder="Tu nombre", key="gc_de_parte")
+            gc_vale_por = st.text_input("Vale por (monto o fragancia):", placeholder="Ej. $50.000 ARS o 1 Frasco Khamrah", key="gc_vale_por")
+            
+            detalle_gc = gc_vale_por.strip() if gc_vale_por.strip() else "Monto a definir"
+            remitente_gc = f" de parte de *{gc_de_parte.strip()}*" if gc_de_parte.strip() else ""
+            msg_gc = (
+                f"Hola! Quiero encargar una *Gift Card de STORIA PARFUMS*{remitente_gc}.\n"
+                f"• *Vale por:* {detalle_gc}\n"
+                f"¿Cómo coordinamos el pago y la entrega?"
+            )
+            msg_gc_enc = urllib.parse.quote(msg_gc)
+            st.markdown(f'<a href="https://wa.me/{SOCIOS_WHATSAPP["Tomás Cubillos"]}?text={msg_gc_enc}" target="_blank" class="btn-whatsapp">🎁 Pedir Gift Card a Tomás ({SOCIOS_ZONAS["Tomás Cubillos"]})</a>', unsafe_allow_html=True)
+            st.markdown(f'<a href="https://wa.me/{SOCIOS_WHATSAPP["Sebastián Agüero"]}?text={msg_gc_enc}" target="_blank" class="btn-whatsapp">🎁 Pedir Gift Card a Sebastián ({SOCIOS_ZONAS["Sebastián Agüero"]})</a>', unsafe_allow_html=True)
+            st.markdown(f'<a href="https://wa.me/{SOCIOS_WHATSAPP["Franco Navarrete"]}?text={msg_gc_enc}" target="_blank" class="btn-whatsapp">🎁 Pedir Gift Card a Franco ({SOCIOS_ZONAS["Franco Navarrete"]})</a>', unsafe_allow_html=True)
+
     st.markdown("---")
 
     df_cat_base_gen = cargar_datos_stock()
@@ -1086,7 +1183,6 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         df_cat_base_gen["botellas_100ml_cerradas"] = pd.to_numeric(df_cat_base_gen["botellas_100ml_cerradas"], errors='coerce').fillna(0).astype(int)
         df_cat_base_gen["ml_disponibles_abiertos"] = pd.to_numeric(df_cat_base_gen["ml_disponibles_abiertos"], errors='coerce').fillna(0).astype(int)
 
-        # Incluir productos marcados como "En Stock" o con existencias cargadas
         tiene_existencias = (
             (df_cat_base_gen["botellas_100ml_cerradas"] > 0) |
             (df_cat_base_gen["decants_10ml_preparados"] > 0) |
@@ -1134,9 +1230,12 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         else:
             df_cat_base_gen = df_cat_base_gen.sort_values(by="id", ascending=False).reset_index(drop=True)
 
+        total_resultados = len(df_cat_base_gen)
+        df_mostrar_cli = df_cat_base_gen if busq_cli else df_cat_base_gen.head(st.session_state.limite_catalogo_cli)
+
         st.markdown("<br>", unsafe_allow_html=True)
 
-        for _, r in df_cat_base_gen.iterrows():
+        for _, r in df_mostrar_cli.iterrows():
             notas_html = f'<div class="perfume-notes">✦ {r["notas_olfativas"]}</div>' if pd.notnull(r.get("notas_olfativas")) and str(r.get("notas_olfativas")).strip() != "" else ""
             tipo_html = f' • <span style="color:#A67C1E;">{r["tipo"]}</span>' if pd.notnull(r.get("tipo")) and str(r.get("tipo")).strip() != "" else ""
 
@@ -1194,6 +1293,12 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
                         st.success(f"¡{nombre_vis} (Decant 10ml) agregado!")
                         st.rerun()
 
+        if not busq_cli and total_resultados > st.session_state.limite_catalogo_cli:
+            st.caption(f"Mostrando {len(df_mostrar_cli)} de {total_resultados} fragancias.")
+            if st.button("✨ Ver más fragancias"):
+                st.session_state.limite_catalogo_cli += 15
+                st.rerun()
+
 # ---------------------------------------------------------
 # MODO 2: PANEL DE ADMINISTRADOR
 # ---------------------------------------------------------
@@ -1228,6 +1333,7 @@ else:
             [
                 "📦 Stock & Precios", 
                 "🖼️ Banner de Portada",
+                "🎁 Gift Card",
                 "✨ Destacados Portada",
                 "📋 Crear Presupuesto",
                 "🛒 Registrar Venta", 
@@ -1298,7 +1404,7 @@ else:
                 )
 
                 if busqueda:
-                    df = df[df["nombre_catalogo"].astype(str).str.contains(busq_cli if False else busqueda, case=False, na=False)]
+                    df = df[df["nombre_catalogo"].astype(str).str.contains(busqueda, case=False, na=False)]
                 if filtro_gen_adm != "Todos":
                     df = df[df["genero"] == filtro_gen_adm]
                 if filtro_estado:
@@ -1369,12 +1475,12 @@ else:
                     elif url_banner_input.strip() != "":
                         final_url = url_banner_input.strip()
 
-                    guardar_config(dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, final_url)
+                    guardar_config(dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, final_url, gift_card_url)
                     st.success("¡Banner de portada actualizado con éxito!")
                     st.rerun()
 
             if st.button("🗑️ Quitar Banner Actual"):
-                guardar_config(dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, "")
+                guardar_config(dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, "", gift_card_url)
                 st.success("Banner removido.")
                 st.rerun()
 
@@ -1382,6 +1488,39 @@ else:
                 st.markdown("---")
                 st.subheader("👁️ Vista Previa Actual:")
                 renderizar_imagen_producto(banner_portada_url)
+
+        # --- SECCIÓN: GIFT CARD ---
+        elif seccion_admin == "🎁 Gift Card":
+            st.header("🎁 Imagen de Gift Card en Catálogo")
+            st.info("💡 Subí el diseño de la Gift Card desde tu teléfono o computadora para mostrarlo en la sección de regalos del catálogo.")
+
+            with st.form("form_gift_card_admin"):
+                gc_file = st.file_uploader("Subir imagen de Gift Card (JPG/PNG)", type=["jpg", "jpeg", "png"])
+                url_gc_input = st.text_input("O pega una URL pública de imagen:", value="", placeholder="https://...")
+                btn_save_gc = st.form_submit_button("💾 Guardar Gift Card")
+
+                if btn_save_gc:
+                    final_gc = gift_card_url
+                    if gc_file is not None:
+                        bytes_gc = gc_file.read()
+                        mime_gc = gc_file.type if gc_file.type else "image/jpeg"
+                        final_gc = f"data:{mime_gc};base64," + base64.b64encode(bytes_gc).decode('utf-8')
+                    elif url_gc_input.strip() != "":
+                        final_gc = url_gc_input.strip()
+
+                    guardar_config(dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, banner_portada_url, final_gc)
+                    st.success("¡Imagen de Gift Card actualizada con éxito!")
+                    st.rerun()
+
+            if st.button("🔄 Volver al archivo local (gift_card_storia.jpg)"):
+                guardar_config(dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, banner_portada_url, "")
+                st.success("Se usará el archivo local gift_card_storia.jpg si está en la carpeta del proyecto.")
+                st.rerun()
+
+            if fuente_gift_card:
+                st.markdown("---")
+                st.subheader("👁️ Vista Previa Actual:")
+                renderizar_imagen_producto(fuente_gift_card)
 
         # --- SECCIÓN: DESTACADOS PORTADA ---
         elif seccion_admin == "✨ Destacados Portada":
@@ -2115,7 +2254,7 @@ else:
                 nuevo_mdec = st.number_input("Margen Decant %", value=float(margen_dec_gen))
                 nuevo_envase = st.number_input("Envase Decant (ARS)", value=float(costo_envase))
                 if st.button("Guardar Configuración"):
-                    guardar_config(nuevo_dolar, nuevo_m100, nuevo_mdec, nuevo_envase, banner_portada_url)
+                    guardar_config(nuevo_dolar, nuevo_m100, nuevo_mdec, nuevo_envase, banner_portada_url, gift_card_url)
                     st.success("Configuración actualizada.")
                     st.rerun()
 
@@ -2169,6 +2308,7 @@ else:
                                             {"nom": nombre_crudo, "nom_com": nombre_crudo, "cap": int(r['capacidad_ml']), "costo": float(r['costo_usd'])}
                                         )
 
+                            st.cache_data.clear()
                             st.success("¡Sincronización completada sin duplicar productos!")
                             st.rerun()
                     else:
@@ -2505,6 +2645,7 @@ else:
                                                 }
                                             )
 
+                                st.cache_data.clear()
                                 st.success("🎉 ¡Todos los datos de la copia de seguridad se restauraron en Supabase sin errores!")
                                 st.rerun()
                             else:

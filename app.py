@@ -22,7 +22,7 @@ from reportlab.lib import colors
 # ---------------------------------------------------------
 st.set_page_config(
     page_title="STORIA PARFUMS",
-    page_icon="✦",
+    page_icon="🎄",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -152,7 +152,7 @@ def formatear_celular_wa(numero_str):
     return num
 
 # ---------------------------------------------------------
-# ESTILOS CSS (EDICIÓN NAVIDEÑA DORADO & BORGOÑA)
+# ESTILOS CSS (EDICIÓN NAVIDEÑA DORADO, BORGOÑA & GUIRNALDAS)
 # ---------------------------------------------------------
 st.markdown("""
     <style>
@@ -185,16 +185,60 @@ st.markdown("""
         font-size: 0.85rem !important;
     }
 
+    /* Guirnalda de luces cálidas y doradas */
+    .holiday-garland {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 6px 14px 12px 14px;
+        margin: 4px auto 14px auto;
+        max-width: 760px;
+        border-top: 2px solid rgba(197, 155, 39, 0.45);
+        border-radius: 50% 50% 0 0 / 16px 16px 0 0;
+    }
+
+    .bulb {
+        width: 10px;
+        height: 14px;
+        border-radius: 50%;
+        display: inline-block;
+        animation: warmGlow 2.4s infinite ease-in-out;
+    }
+
+    .bulb-gold {
+        background-color: #E5B93C;
+        box-shadow: 0 0 10px rgba(229, 185, 60, 0.85);
+        animation-delay: 0s;
+    }
+
+    .bulb-burgundy {
+        background-color: #9E2A3B;
+        box-shadow: 0 0 9px rgba(158, 42, 59, 0.65);
+        animation-delay: 0.6s;
+    }
+
+    .bulb-warm {
+        background-color: #F6D87E;
+        box-shadow: 0 0 10px rgba(246, 216, 126, 0.9);
+        animation-delay: 1.2s;
+    }
+
+    @keyframes warmGlow {
+        0%, 100% { opacity: 0.55; transform: translateY(0px) scale(0.95); }
+        50% { opacity: 1; transform: translateY(1px) scale(1.08); }
+    }
+
     .perfume-card {
         background-color: #FFFFFF !important;
         border: 1px solid #E5D4B3 !important;
-        border-top: 3px solid #C59B27 !important;
+        border-top: 4px solid #C59B27 !important;
         padding: 24px;
         border-radius: 16px;
         margin-bottom: 20px;
         box-shadow: 0 10px 30px rgba(110, 35, 50, 0.05);
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         text-align: center;
+        position: relative;
     }
 
     .perfume-card:hover {
@@ -917,9 +961,26 @@ if "socio_autenticado" not in st.session_state:
 if "carrito_cliente" not in st.session_state:
     st.session_state.carrito_cliente = []
 
-st.markdown("<h1 style='text-align: center; margin-bottom: 0px; font-weight: 300; letter-spacing: 6px; color: #6E2332;'>✦ S T O R I A ✦</h1>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; color: #A67C1E; letter-spacing: 4px; font-size: 0.75rem; text-transform: uppercase;'>P A R F U M S • EDICIÓN FIESTAS</p>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; color: #6E2332; font-style: italic; font-size: 0.85rem; margin-top: -8px; letter-spacing: 1px;'>✦ Cada fragancia cuenta una historia • Envíos sin cargo en Guaymallén, Godoy Cruz y Luján de Cuyo ✦</p>", unsafe_allow_html=True)
+st.markdown("<h1 style='text-align: center; margin-bottom: 0px; font-weight: 300; letter-spacing: 6px; color: #6E2332;'>🎄 S T O R I A 🎅</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #A67C1E; letter-spacing: 4px; font-size: 0.75rem; text-transform: uppercase;'>P A R F U M S • EDICIÓN ESPECIAL FIESTAS</p>", unsafe_allow_html=True)
+st.markdown("""
+    <div class="holiday-garland" aria-hidden="true">
+        <span class="bulb bulb-gold"></span>
+        <span class="bulb bulb-burgundy"></span>
+        <span class="bulb bulb-warm"></span>
+        <span class="bulb bulb-gold"></span>
+        <span class="bulb bulb-burgundy"></span>
+        <span class="bulb bulb-warm"></span>
+        <span class="bulb bulb-gold"></span>
+        <span class="bulb bulb-burgundy"></span>
+        <span class="bulb bulb-warm"></span>
+        <span class="bulb bulb-gold"></span>
+        <span class="bulb bulb-burgundy"></span>
+        <span class="bulb bulb-warm"></span>
+        <span class="bulb bulb-gold"></span>
+    </div>
+""", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #6E2332; font-style: italic; font-size: 0.85rem; margin-top: -6px; letter-spacing: 1px;'>✦ Cada fragancia cuenta una historia • Envíos sin cargo en Guaymallén, Godoy Cruz y Luján de Cuyo ✦</p>", unsafe_allow_html=True)
 st.markdown("---")
 
 dolar_hoy, margen_100_gen, margen_dec_gen, costo_envase, banner_portada_url = cargar_config()
@@ -936,7 +997,7 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
     
     with st.sidebar:
         st.markdown("---")
-        st.markdown("### ✦ Tu Carrito")
+        st.markdown("### 🎄 Tu Carrito")
         
         if st.session_state.carrito_cliente:
             total_monto_carrito = sum(i['precio'] * i['cantidad'] for i in st.session_state.carrito_cliente)
@@ -980,7 +1041,7 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
         st.markdown(f"""
             <div class="cart-indicator-box">
                 <div>
-                    <span style="font-size: 1.05rem; font-weight: 500; color: #FFFFFF !important;">✦ Tienes {total_cant_items} fragancia(s) seleccionada(s) ({fmt_ars(total_monto_carrito)})</span><br>
+                    <span style="font-size: 1.05rem; font-weight: 500; color: #FFFFFF !important;">🎄 Tienes {total_cant_items} fragancia(s) seleccionada(s) ({fmt_ars(total_monto_carrito)})</span><br>
                     <small style="color: #FBF6EC !important;">Abre el menú lateral izquierdo para ver el detalle y realizar tu pedido vía WhatsApp.</small>
                 </div>
             </div>
@@ -1058,7 +1119,7 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
             icon_gen = "♂️" if gen_val == "Hombre" else ("♀️" if gen_val == "Mujer" else "🚻")
             genero_badge = f'<span class="perfume-badge badge-genero">{icon_gen} {gen_val}</span>'
 
-            txt_sen = r['estado']
+            txt_sen = f"🎄 {r['estado']}"
             nombre_vis = r["nombre_catalogo"]
             cap_ml = limpiar_int_ml(r.get("capacidad_ml", 100), 100)
 
@@ -1084,9 +1145,9 @@ if modo_acceso == "📖 Catálogo Clientes (Libre)":
                     try:
                         st.image(r["imagen_url"], use_container_width=True)
                     except Exception:
-                        st.markdown("<h2 style='text-align: center; color: #C59B27;'>✦</h2>", unsafe_allow_html=True)
+                        st.markdown("<h2 style='text-align: center; color: #C59B27;'>🎄</h2>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<h2 style='text-align: center; color: #C59B27;'>✦</h2>", unsafe_allow_html=True)
+                    st.markdown("<h2 style='text-align: center; color: #C59B27;'>🎄</h2>", unsafe_allow_html=True)
             with col_card_2:
                 card_html = f'<div class="perfume-card"><div class="perfume-title">✦ {nombre_vis}</div><span class="perfume-badge">{txt_sen}</span>{genero_badge}{tipo_html}{notas_html}{precios_card_html}</div>'
                 st.markdown(card_html, unsafe_allow_html=True)
